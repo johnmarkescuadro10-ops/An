@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       concurrency:
-        description: "Remotion concurrency per runner (2 recommended for 3D)"
+        description: "Remotion concurrency per runner (1 recommended for 3D WebGL)"
         required: true
-        default: "2"
+        default: "1"
       scale:
         description: "Render scale (1 = Full HD)"
         required: true
@@ -24,13 +24,13 @@ jobs:
       matrix:
         include:
           - chunk: "0"
-            frames: "0-299"
+            frames: "0-381"
           - chunk: "1"
-            frames: "300-599"
+            frames: "382-763"
           - chunk: "2"
-            frames: "600-899"
+            frames: "764-1145"
           - chunk: "3"
-            frames: "900-1199"
+            frames: "1146-1526"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,16 +53,16 @@ jobs:
           COMPOSITION: ${{ github.event.inputs.composition }}
         run: |
           npm install
-          npx remotion compositions src/index.ts
           mkdir -p /tmp/chunks
           npx remotion render src/index.ts "${COMPOSITION}" /tmp/chunks/chunk-${{ matrix.chunk }}.mp4 \
             --gl=swangle \
+            --timeout=120000 \
             --frames=${{ matrix.frames }} \
             --image-format=jpeg \
             --jpeg-quality=90 \
             --x264-preset=veryfast \
             --crf=22 \
-            --concurrency="${CONCURRENCY:-2}" \
+            --concurrency="${CONCURRENCY:-1}" \
             --scale="${SCALE:-1}"
 
       - name: Upload chunk ${{ matrix.chunk }}

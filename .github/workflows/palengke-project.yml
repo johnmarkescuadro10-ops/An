@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       concurrency:
-        description: "Remotion concurrency per runner (1-4)"
+        description: "Remotion concurrency per runner (2 recommended for 3D)"
         required: true
-        default: "4"
+        default: "2"
       scale:
         description: "Render scale (1 = Full HD)"
         required: true
         default: "1"
       composition:
-        description: "Composition ID from src/Root.tsx (check logs if unsure)"
+        description: "Composition ID from src/Root.tsx"
         required: true
         default: "Palengke"
 
@@ -56,12 +56,13 @@ jobs:
           npx remotion compositions src/index.ts
           mkdir -p /tmp/chunks
           npx remotion render src/index.ts "${COMPOSITION}" /tmp/chunks/chunk-${{ matrix.chunk }}.mp4 \
+            --gl=swangle \
             --frames=${{ matrix.frames }} \
             --image-format=jpeg \
             --jpeg-quality=90 \
             --x264-preset=veryfast \
             --crf=22 \
-            --concurrency="${CONCURRENCY:-4}" \
+            --concurrency="${CONCURRENCY:-2}" \
             --scale="${SCALE:-1}"
 
       - name: Upload chunk ${{ matrix.chunk }}
